@@ -25,7 +25,7 @@ class MarkOfflineServers extends Command
 
         foreach ($servers as $server) {
             $server->forceFill(['status' => 'offline'])->save();
-            Notification::send(User::all(), new ServerWentOffline($server));
+            Notification::send(User::query()->where('is_admin', true)->get(), new ServerWentOffline($server));
         }
 
         $this->info("Marked {$servers->count()} server(s) offline.");

@@ -7,7 +7,7 @@ use App\Models\SshKey;
 use App\Models\User;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
 });
 
 it('lists servers', function () {

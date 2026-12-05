@@ -15,10 +15,13 @@ class DevLoginController extends Controller
     {
         abort_unless(app()->environment(['local', 'testing']), 404);
 
-        $user = User::firstOrCreate(
-            ['email' => 'dev@server-manager.test'],
-            ['name' => 'Dev', 'password' => bcrypt(Str::random(32)), 'email_verified_at' => now()],
-        );
+        $user = User::query()->firstOrNew(['email' => 'dev@server-manager.test']);
+
+        if (! $user->exists) {
+            $user->forceFill(['name' => 'Dev', 'password' => bcrypt(Str::random(32)), 'email_verified_at' => now()]);
+        }
+
+        $user->forceFill(['is_admin' => true])->save();
 
         Auth::login($user);
 

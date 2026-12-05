@@ -8,7 +8,7 @@ use App\Services\Ssh\SshClient;
 use App\Services\Ssh\SshResult;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
     $this->server = Server::factory()->create();
 });
 
