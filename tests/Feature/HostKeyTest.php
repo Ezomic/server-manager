@@ -27,7 +27,7 @@ function clientOfferingHostKey(): SshClient
 
         protected function connection(Server $server, string $keyPath, string $knownHostsPath): Ssh
         {
-            static::$command = parent::connection($server, $keyPath, $knownHostsPath)->getExecuteCommand('true');
+            self::$command = parent::connection($server, $keyPath, $knownHostsPath)->getExecuteCommand('true');
 
             return new class($server->hostname, $knownHostsPath) extends Ssh
             {

@@ -91,7 +91,7 @@ it('gives a deployment the job time instead of the default ssh timeout', functio
 
         public function run(Server $server, string $command): SshResult
         {
-            static::$usedTimeout = $this->timeout;
+            self::$usedTimeout = $this->timeout;
 
             return new SshResult(true, 'done');
         }

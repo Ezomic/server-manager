@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { destroy as forgetHostKey } from '@/actions/App/Http/Controllers/ServerHostKeyController';
 import { computed } from 'vue';
+import { destroy as forgetHostKey } from '@/actions/App/Http/Controllers/ServerHostKeyController';
 import DeploymentsPanel from '@/components/DeploymentsPanel.vue';
 import LogsPanel from '@/components/LogsPanel.vue';
 import MetricSparkline from '@/components/MetricSparkline.vue';
