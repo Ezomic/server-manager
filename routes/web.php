@@ -5,6 +5,7 @@ use App\Http\Controllers\DeploymentController;
 use App\Http\Controllers\DeploymentScriptController;
 use App\Http\Controllers\DevLoginController;
 use App\Http\Controllers\ServerController;
+use App\Http\Controllers\ServerHostKeyController;
 use App\Http\Controllers\ServerLogController;
 use App\Http\Controllers\ServerServiceController;
 use App\Http\Controllers\SshKeyController;
@@ -23,6 +24,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('servers', ServerController::class);
     Route::post('servers/{server}/agent-script', [AgentInstallController::class, 'store'])
         ->name('servers.agent-script');
+    Route::delete('servers/{server}/host-key', [ServerHostKeyController::class, 'destroy'])
+        ->name('servers.host-key.destroy');
     Route::get('servers/{server}/services', [ServerServiceController::class, 'index'])
         ->name('servers.services.index');
     Route::post('servers/{server}/services', [ServerServiceController::class, 'store'])

@@ -94,7 +94,7 @@ it('quotes user and host in the ssh command line', function () {
     {
         public function build(Server $server): Ssh
         {
-            return $this->connection($server, '/tmp/key');
+            return $this->connection($server, '/tmp/key', '/tmp/known_hosts');
         }
     };
 

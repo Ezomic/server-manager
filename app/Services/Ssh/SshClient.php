@@ -32,20 +32,19 @@ class SshClient
 
         $this->guard($server, $command);
 
-        $keyPath = tempnam(sys_get_temp_dir(), 'sm_key_');
-
-        if ($keyPath === false) {
-            throw new RuntimeException('Could not create temporary key file.');
-        }
+        $keyPath = $this->temporaryFile('sm_key_', $key->private_key.PHP_EOL);
+        $knownHostsPath = null;
 
         try {
-            file_put_contents($keyPath, $key->private_key.PHP_EOL);
-            chmod($keyPath, 0600);
+            $knownHostsPath = $this->temporaryFile('sm_known_hosts_', (string) $server->host_key);
 
-            $process = $this->connection($server, $keyPath)
-                ->disableStrictHostKeyChecking()
+            $process = $this->connection($server, $keyPath, $knownHostsPath)
                 ->setTimeout($this->timeout)
                 ->execute($command);
+
+            if ($server->host_key === null) {
+                $this->pinHostKey($server, $knownHostsPath);
+            }
 
             return new SshResult(
                 successful: $process->isSuccessful(),
@@ -54,18 +53,51 @@ class SshClient
             );
         } finally {
             unlink($keyPath);
+
+            if ($knownHostsPath !== null) {
+                unlink($knownHostsPath);
+            }
         }
     }
 
     /**
      * spatie/ssh pastes user and host into a shell line unquoted, so both are quoted here.
      * Quoting also keeps its "run locally for localhost" shortcut from ever matching.
+     * The first connection pins the host key it is offered; every later one must match it.
      */
-    protected function connection(Server $server, string $keyPath): Ssh
+    protected function connection(Server $server, string $keyPath, string $knownHostsPath): Ssh
     {
+        $checking = $server->host_key === null ? 'accept-new' : 'yes';
+
         return Ssh::create(escapeshellarg($server->ssh_user), escapeshellarg($server->hostname))
             ->usePort($server->port)
-            ->usePrivateKey(escapeshellarg($keyPath));
+            ->usePrivateKey(escapeshellarg($keyPath))
+            ->addExtraOption('-o StrictHostKeyChecking='.$checking)
+            ->addExtraOption('-o UserKnownHostsFile='.escapeshellarg($knownHostsPath))
+            ->addExtraOption('-o GlobalKnownHostsFile=/dev/null');
+    }
+
+    private function pinHostKey(Server $server, string $knownHostsPath): void
+    {
+        $learned = trim((string) file_get_contents($knownHostsPath));
+
+        if ($learned !== '') {
+            $server->forceFill(['host_key' => $learned])->save();
+        }
+    }
+
+    private function temporaryFile(string $prefix, string $contents): string
+    {
+        $path = tempnam(sys_get_temp_dir(), $prefix);
+
+        if ($path === false) {
+            throw new RuntimeException('Could not create a temporary file.');
+        }
+
+        file_put_contents($path, $contents);
+        chmod($path, 0600);
+
+        return $path;
     }
 
     private function guard(Server $server, string $command): void

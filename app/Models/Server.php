@@ -26,9 +26,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $notes
  * @property string $status
  * @property CarbonImmutable|null $last_seen_at
+ * @property string|null $host_key
  */
 #[Fillable(['name', 'hostname', 'port', 'ssh_user', 'ssh_key_id', 'type', 'provider', 'tags', 'notes'])]
-#[Hidden(['agent_token'])]
+#[Hidden(['agent_token', 'host_key'])]
 class Server extends Model
 {
     /** @use HasFactory<ServerFactory> */
@@ -56,6 +57,19 @@ class Server extends Model
     public function deployments(): HasMany
     {
         return $this->hasMany(Deployment::class);
+    }
+
+    /** The OpenSSH SHA256 fingerprint of the pinned host key, as `ssh-keygen -l` prints it. */
+    public function hostKeyFingerprint(): ?string
+    {
+        $fields = preg_split('/\s+/', trim((string) $this->host_key)) ?: [];
+        $blob = isset($fields[2]) ? base64_decode($fields[2], true) : false;
+
+        if ($blob === false) {
+            return null;
+        }
+
+        return 'SHA256:'.rtrim(base64_encode(hash('sha256', $blob, true)), '=');
     }
 
     protected function casts(): array
