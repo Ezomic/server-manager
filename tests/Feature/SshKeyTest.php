@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Crypt;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
 });
 
 it('lists keys with server counts', function () {

@@ -9,10 +9,11 @@ use App\Notifications\ServerRecovered;
 use App\Notifications\ServerWentOffline;
 use Illuminate\Support\Facades\Notification;
 
-it('notifies all users when a server goes offline', function () {
+it('notifies the operators when a server goes offline', function () {
     Notification::fake();
 
-    User::factory()->count(2)->create();
+    $admins = User::factory()->admin()->count(2)->create();
+    $other = User::factory()->create();
     $server = Server::factory()->create([
         'status' => 'online',
         'last_seen_at' => now()->subMinutes(5),
@@ -20,7 +21,8 @@ it('notifies all users when a server goes offline', function () {
 
     $this->artisan('servers:mark-offline');
 
-    Notification::assertSentTo(User::all(), ServerWentOffline::class);
+    Notification::assertSentTo($admins, ServerWentOffline::class);
+    Notification::assertNotSentTo($other, ServerWentOffline::class);
 });
 
 it('does not re-notify servers that are already offline', function () {
@@ -37,10 +39,10 @@ it('does not re-notify servers that are already offline', function () {
     Notification::assertNothingSent();
 });
 
-it('notifies all users when an offline server recovers', function () {
+it('notifies the operators when an offline server recovers', function () {
     Notification::fake();
 
-    $user = User::factory()->create();
+    $user = User::factory()->admin()->create();
     $server = Server::factory()->create(['status' => 'offline']);
     $token = app(GenerateAgentToken::class)->handle($server);
 
