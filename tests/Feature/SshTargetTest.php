@@ -10,7 +10,7 @@ use App\Services\Ssh\SshClient;
 use Spatie\Ssh\Ssh;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
 });
 
 function serverPayload(array $overrides = []): array
