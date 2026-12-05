@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Exceptions\MissingSshKeyException;
+use App\Exceptions\RefusedSshCommandException;
 use App\Models\Deployment;
 use App\Services\Ssh\SshClient;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -32,7 +33,7 @@ class RunDeploymentJob implements ShouldQueue
                 'output' => $result->successful ? $result->output : $result->output."\n".$result->errorOutput,
                 'finished_at' => Date::now(),
             ])->save();
-        } catch (MissingSshKeyException $e) {
+        } catch (MissingSshKeyException|RefusedSshCommandException $e) {
             $this->deployment->forceFill([
                 'status' => 'failed',
                 'output' => $e->getMessage(),
