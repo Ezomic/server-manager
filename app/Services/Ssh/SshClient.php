@@ -12,6 +12,16 @@ use Spatie\Ssh\Ssh;
 
 class SshClient
 {
+    protected int $timeout = 30;
+
+    public function withTimeout(int $seconds): static
+    {
+        $client = clone $this;
+        $client->timeout = $seconds;
+
+        return $client;
+    }
+
     public function run(Server $server, string $command): SshResult
     {
         $key = $server->sshKey;
@@ -34,7 +44,7 @@ class SshClient
 
             $process = $this->connection($server, $keyPath)
                 ->disableStrictHostKeyChecking()
-                ->setTimeout(30)
+                ->setTimeout($this->timeout)
                 ->execute($command);
 
             return new SshResult(
