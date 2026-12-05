@@ -47,6 +47,15 @@ it('records a metric and marks the server online', function () {
         ->last_seen_at->not->toBeNull();
 });
 
+it('rejects the stored hash used as a bearer token', function () {
+    $server = Server::factory()->create();
+    app(GenerateAgentToken::class)->handle($server);
+
+    $this->postJson(route('agent.metrics.store'), metricPayload(), [
+        'Authorization' => "Bearer {$server->refresh()->agent_token_hash}",
+    ])->assertUnauthorized();
+});
+
 it('validates the payload', function () {
     $server = Server::factory()->create();
     $token = app(GenerateAgentToken::class)->handle($server);

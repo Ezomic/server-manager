@@ -18,7 +18,7 @@ class AgentMetricController extends Controller
 
         abort_if($token === '', 401);
 
-        $server = Server::where('agent_token', $token)->first();
+        $server = Server::where('agent_token_hash', hash('sha256', $token))->first();
 
         abort_unless($server !== null, 401);
 

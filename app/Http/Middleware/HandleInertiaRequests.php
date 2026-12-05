@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\DevLoginGate;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,7 +44,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'csrf_token' => csrf_token(),
-            'devLoginEnabled' => app()->environment(['local', 'testing']),
+            'devLoginEnabled' => app(DevLoginGate::class)->allows($request),
         ];
     }
 }

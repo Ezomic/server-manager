@@ -17,23 +17,31 @@ it('generates an install script with a fresh token', function () {
         ->assertOk()
         ->assertHeader('Content-Type', 'text/x-shellscript; charset=UTF-8');
 
-    $server->refresh();
+    $token = tokenFromScript((string) $response->getContent());
 
-    expect($server->agent_token)->not->toBeNull()
-        ->and($response->getContent())
-        ->toContain($server->agent_token)
-        ->toContain('servermanager-agent.timer');
+    expect($response->getContent())->toContain('servermanager-agent.timer')
+        ->and($server->refresh()->agent_token_hash)->toBe(hash('sha256', $token));
+});
+
+it('stores only a hash of the agent token', function () {
+    $server = Server::factory()->create();
+
+    $token = tokenFromScript((string) $this->post(route('servers.agent-script', $server))->getContent());
+
+    expect($server->refresh()->agent_token_hash)
+        ->not->toBe($token)
+        ->toHaveLength(64);
 });
 
 it('revokes the previous token when regenerating', function () {
     $server = Server::factory()->create();
 
     $this->post(route('servers.agent-script', $server));
-    $first = $server->refresh()->agent_token;
+    $first = $server->refresh()->agent_token_hash;
 
     $this->post(route('servers.agent-script', $server));
 
-    expect($server->refresh()->agent_token)->not->toBe($first);
+    expect($server->refresh()->agent_token_hash)->not->toBe($first);
 });
 
 it('shows server detail with metrics', function () {
@@ -50,9 +58,17 @@ it('shows server detail with metrics', function () {
 
 it('never exposes the agent token on the show page', function () {
     $server = Server::factory()->create();
-    $this->post(route('servers.agent-script', $server));
+    $token = tokenFromScript((string) $this->post(route('servers.agent-script', $server))->getContent());
 
     $this->get(route('servers.show', $server->refresh()))
         ->assertOk()
-        ->assertDontSee($server->agent_token);
+        ->assertDontSee($token)
+        ->assertDontSee((string) $server->agent_token_hash);
 });
+
+function tokenFromScript(string $script): string
+{
+    preg_match('/__TOKEN__\|([A-Za-z0-9]{48})\|/', $script, $matches);
+
+    return $matches[1];
+}
