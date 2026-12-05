@@ -43,7 +43,7 @@ class ServerController extends Controller
                 ->where('recorded_at', '>=', now()->subHours(24))
                 ->oldest('recorded_at')
                 ->get(),
-            'hasAgentToken' => $server->agent_token !== null,
+            'hasAgentToken' => $server->agent_token_hash !== null,
             'hostKeyFingerprint' => $server->hostKeyFingerprint(),
             'deploymentScripts' => $server->deploymentScripts()->orderBy('name')->get(),
         ]);
