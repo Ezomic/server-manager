@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { destroy as forgetHostKey } from '@/actions/App/Http/Controllers/ServerHostKeyController';
 import DeploymentsPanel from '@/components/DeploymentsPanel.vue';
 import LogsPanel from '@/components/LogsPanel.vue';
 import MetricSparkline from '@/components/MetricSparkline.vue';
@@ -17,6 +18,7 @@ const props = defineProps<{
     latestMetric: Metric | null;
     metrics: Metric[];
     hasAgentToken: boolean;
+    hostKeyFingerprint: string | null;
     deploymentScripts: DeploymentScript[];
 }>();
 
@@ -69,6 +71,29 @@ const diskSeries = computed(() =>
                 · last seen {{ new Date(server.last_seen_at).toLocaleString() }}
             </span>
         </p>
+
+        <div
+            class="flex flex-wrap items-center gap-3 text-sm text-muted-foreground"
+            data-test="host-key"
+        >
+            <template v-if="hostKeyFingerprint">
+                <span>
+                    Host key
+                    <code class="font-mono text-foreground">{{
+                        hostKeyFingerprint
+                    }}</code>
+                </span>
+                <Button variant="outline" size="sm" as-child>
+                    <Link :href="forgetHostKey(server.id)" as="button">
+                        Forget host key
+                    </Link>
+                </Button>
+            </template>
+            <span v-else>
+                Host key not pinned yet. The next connection pins the key the
+                server offers.
+            </span>
+        </div>
 
         <div
             v-if="!hasAgentToken || !latestMetric"

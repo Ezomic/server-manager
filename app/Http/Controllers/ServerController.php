@@ -44,6 +44,7 @@ class ServerController extends Controller
                 ->oldest('recorded_at')
                 ->get(),
             'hasAgentToken' => $server->agent_token !== null,
+            'hostKeyFingerprint' => $server->hostKeyFingerprint(),
             'deploymentScripts' => $server->deploymentScripts()->orderBy('name')->get(),
         ]);
     }
@@ -58,7 +59,13 @@ class ServerController extends Controller
 
     public function update(StoreServerRequest $request, Server $server): RedirectResponse
     {
-        $server->update($request->validated());
+        $server->fill($request->validated());
+
+        if ($server->isDirty(['hostname', 'port'])) {
+            $server->forceFill(['host_key' => null]);
+        }
+
+        $server->save();
 
         return to_route('servers.index');
     }

@@ -14,7 +14,7 @@ class ServerFactory extends Factory
     {
         return [
             'name' => fake()->domainWord(),
-            'hostname' => fake()->ipv4(),
+            'hostname' => fake()->localIpv4(),
             'port' => 22,
             'ssh_user' => 'root',
             'type' => 'web',
