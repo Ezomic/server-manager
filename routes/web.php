@@ -11,8 +11,19 @@ use App\Http\Controllers\ServerServiceController;
 use App\Http\Controllers\SshKeyController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use Laravel\Fortify\Features;
+use Laravel\Fortify\Http\Controllers\RegisteredUserController;
+use Laravel\Fortify\RoutePath;
 
 Route::get('/', fn () => Inertia::render('Welcome'))->name('home');
+
+// Fortify registers sign-up with no limiter hook. App routes load after Fortify's, so
+// declaring the same method, URI and name replaces its route with a throttled one.
+if (Features::enabled(Features::registration())) {
+    Route::post(RoutePath::for('register', '/register'), [RegisteredUserController::class, 'store'])
+        ->middleware(['guest:'.config()->string('fortify.guard'), 'throttle:register'])
+        ->name('register.store');
+}
 
 if (app()->environment(['local', 'testing'])) {
     Route::post('dev-login', [DevLoginController::class, 'store'])->name('dev-login');
