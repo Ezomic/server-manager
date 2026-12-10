@@ -7,7 +7,7 @@ use App\Models\Server;
 use App\Models\User;
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
 });
 
 it('generates an install script with a fresh token', function () {

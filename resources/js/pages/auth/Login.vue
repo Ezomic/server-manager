@@ -9,7 +9,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 
@@ -26,6 +25,7 @@ defineProps<{
 }>();
 
 const devLoginEnabled = usePage().props.devLoginEnabled as boolean;
+const canRegister = usePage().props.canRegister as boolean;
 const csrfToken = () => usePage().props.csrf_token as string;
 </script>
 
@@ -105,9 +105,13 @@ const csrfToken = () => usePage().props.csrf_token as string;
             </Button>
         </div>
 
-        <div class="text-center text-sm text-muted-foreground">
+        <!-- A literal path: Wayfinder generates no register route while registration is closed. -->
+        <div
+            v-if="canRegister"
+            class="text-center text-sm text-muted-foreground"
+        >
             Don't have an account?
-            <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+            <TextLink href="/register" :tabindex="5">Sign up</TextLink>
         </div>
     </Form>
 

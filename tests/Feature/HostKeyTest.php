@@ -15,7 +15,7 @@ const HOST_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIApGHAe3PkrSMm1m0fw9JEHgQK
 const HOST_KEY_FINGERPRINT = 'SHA256:xDMnujgVC1VRAB7qkcU5u9y8MyBvNhd+fBc4P7Koj9k';
 
 beforeEach(function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
 });
 
 /** An SshClient whose ssh offers HOST_KEY: it writes it to the known_hosts file it was given. */

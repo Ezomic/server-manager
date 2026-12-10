@@ -29,7 +29,7 @@ if (app()->environment(['local', 'testing'])) {
     Route::post('dev-login', [DevLoginController::class, 'store'])->name('dev-login');
 }
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::get('dashboard', fn () => Inertia::render('Dashboard'))->name('dashboard');
 
     Route::resource('servers', ServerController::class);

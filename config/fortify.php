@@ -163,8 +163,10 @@ return [
     |
     */
 
-    'features' => [
-        Features::registration(),
+    'features' => array_values(array_filter([
+        // Closed unless asked for: operators are made with `php artisan admin:create`, and a
+        // registered account still needs is_admin before it can reach any server.
+        env('WORKFLOW_MODE', false) || ! env('REGISTRATION_ENABLED', false) ? null : Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([
@@ -175,6 +177,6 @@ return [
         Features::passkeys([
             'confirmPassword' => true,
         ]),
-    ],
+    ])),
 
 ];

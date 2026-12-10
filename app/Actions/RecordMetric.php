@@ -29,7 +29,7 @@ class RecordMetric
         ])->save();
 
         if ($wasOffline) {
-            Notification::send(User::all(), new ServerRecovered($server));
+            Notification::send(User::query()->where('is_admin', true)->get(), new ServerRecovered($server));
         }
 
         return $metric;
