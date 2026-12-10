@@ -13,7 +13,7 @@ class GenerateAgentToken
     {
         $token = Str::random(48);
 
-        $server->forceFill(['agent_token' => $token])->save();
+        $server->forceFill(['agent_token_hash' => hash('sha256', $token)])->save();
 
         return $token;
     }

@@ -43,6 +43,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Dev Login
+    |--------------------------------------------------------------------------
+    |
+    | One-click login as a dev user. Only works when this flag is on, the
+    | environment is local or testing, and the request comes from loopback.
+    |
+    */
+
+    'dev_login_enabled' => (bool) env('DEV_LOGIN_ENABLED', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

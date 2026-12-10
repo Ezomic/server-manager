@@ -26,10 +26,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $notes
  * @property string $status
  * @property CarbonImmutable|null $last_seen_at
+ * @property string|null $agent_token_hash
  * @property string|null $host_key
  */
 #[Fillable(['name', 'hostname', 'port', 'ssh_user', 'ssh_key_id', 'type', 'provider', 'tags', 'notes'])]
-#[Hidden(['agent_token', 'host_key'])]
+#[Hidden(['agent_token_hash', 'host_key'])]
 class Server extends Model
 {
     /** @use HasFactory<ServerFactory> */
